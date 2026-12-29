@@ -83,14 +83,21 @@ void sound_action(uint8_t action, uint8_t raises)
                 n += step;
             } while ((uint8_t)n >= step);
         break;
-    case ACT_BUST:
-        for (i = 0; i < 2; ++i)
-            for (n = 150; n != 50; n -= 5) {
-                tone(25, n);
-                quiet(1);
-            }
-        break;
     }
+    fast();
+}
+
+void sound_win(void)
+{
+    uint8_t i;
+    uint16_t n;
+
+    slow();
+    for (i = 0; i < 2; ++i)
+        for (n = 150; n != 50; n -= 5) {
+            tone(25, n);
+            quiet(1);
+        }
     fast();
 }
 

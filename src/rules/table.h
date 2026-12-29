@@ -51,7 +51,7 @@ void table_out(uint8_t player);
  * have the two cards that do not count, 2 to 6 the best five. */
 void table_show(uint8_t player, uint8_t place, uint8_t rank, uint8_t suit);
 
-/* This player takes the pot, or a half of it. After table_show, places 2 to 6
+/* This player takes the pot, or a half of it, and the money is different now. After table_show, places 2 to 6
  * are the winning cards. With no showdown, the other player passed. */
 void table_win(uint8_t player, uint16_t amount, uint8_t showdown);
 

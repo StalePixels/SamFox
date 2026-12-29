@@ -172,12 +172,12 @@ def main():
     under()
     rail()
     a = pixels()
-    badge(a, 151, 125)
+    badge(a, 135, 122)
     for x, y in ((-10, 37), (-15, 39), (-14, 34.5), (10, 37), (15, 39), (14, 34.5)):
         x, y = P((x, y))[0]
         a[int(y), int(x)] = (3, 2, 4)       # where the whiskers grow
     x, y = P((-12, 50))[0]
-    for x, y, r in ((int(x), int(y), 3), (152, 126, 4), (13, 10, 6), (242, 9, 6)):
+    for x, y, r in ((int(x), int(y), 3), (136, 123, 4), (13, 10, 6), (242, 9, 6)):
         glint(a, x, y, r)
     save([a], ['0'])
 

@@ -407,7 +407,6 @@ uint8_t rules_hand(void)
         next_player();
         my_player()->money += share;
         table_win(ME, share, shown);
-        table_money(ME);
     }
     minds[YOU].cash = bets.cash;
     share = bets.cash;

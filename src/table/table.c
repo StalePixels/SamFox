@@ -37,6 +37,7 @@
 static uint8_t cell[CELLS], ink[CELLS], shown[CELLS], shown_ink[CELLS];
 static uint8_t under[CELLS], under_ink[CELLS];
 static uint8_t raises;
+static uint8_t layer = 0x02;     /* port 0x123B: 2 shows Layer 2, 0 while the table opens */
 
 static const uint8_t card_row[2] = { 14, 2 };
 static const uint8_t word_row[2] = { 22, 0 }, word_col[2] = { 24, 0 };
@@ -93,7 +94,7 @@ static void cell_draw(uint8_t row, uint8_t col, uint8_t code, uint8_t colour)
     const uint8_t *from;
     uint8_t x, y, bits, on, off;
 
-    z80_outp(0x123B, (row & 0x18) << 3 | 0x03);     /* that third, for writes */
+    z80_outp(0x123B, (row & 0x18) << 3 | 0x01 | layer);     /* that third, for writes */
     if (code >= BACK) {
         code -= BACK;
         for (y = 0; y < 8; ++y, to += 248)
@@ -112,7 +113,7 @@ static void cell_draw(uint8_t row, uint8_t col, uint8_t code, uint8_t colour)
                 *to++ = bits & 0x80 ? on : off != 0xFF ? off : (x ^ y) & 3 ? CLOTH : CLOTH_DARK;
         }
     }
-    z80_outp(0x123B, 0x02);
+    z80_outp(0x123B, layer);
 }
 
 static void show(void)
@@ -165,16 +166,22 @@ static void text(uint8_t row, uint8_t col, const uint8_t *s, uint8_t colour, uin
 }
 
 /* A word of the chain at 0xEADD. */
-static void word(uint8_t player, uint8_t n, uint8_t colour, uint8_t amount)
+static void word_at(uint8_t row, uint8_t col, uint8_t n, uint8_t colour, uint8_t amount)
 {
     const uint8_t *p = AT_TEXT(0xEADD);
+    while (*p != n)
+        p = AT_TEXT(p[1] | (uint16_t)p[2] << 8);
+    text(row, col, p + 3, colour, amount);
+}
+
+/* The place for the name and the bets of a player. */
+static void word(uint8_t player, uint8_t n, uint8_t colour, uint8_t amount)
+{
     uint8_t i;
 
     for (i = 0; i < 8; ++i)         /* the word before can be longer */
         put(word_row[player], word_col[player] + i, 0, 0);
-    while (*p != n)
-        p = AT_TEXT(p[1] | (uint16_t)p[2] << 8);
-    text(word_row[player], word_col[player], p + 3, colour, amount);
+    word_at(word_row[player], word_col[player], n, colour, amount);
 }
 
 static void number(uint8_t row, uint8_t col, uint16_t n, uint8_t colour)
@@ -343,7 +350,9 @@ static void open(void)
     memset(cell, 0, CELLS);
     memset(ink, 0, CELLS);
     memset(shown, 0xFF, CELLS);
+    layer = 0;                      /* the picture before is gone until all is drawn */
     show();
+    layer = 0x02;
 }
 
 /* The line under a picture of Sam, in the white of the picture's own palette. */
@@ -402,6 +411,11 @@ void *view_call(uint8_t what)
         name(p);
         break;
     case VIEW_ACTION:
+        if (view_args.action == ACT_BUST) {     /* in the place of the money, with no sound */
+            number(money_row[p], p == YOU ? 27 : 1, 0, 0);
+            word_at(money_row[p], p == YOU ? 27 : 1, ACT_BUST, RED_WORD, 0);
+            break;
+        }
         word(p, view_args.action, RED_WORD, view_args.amount);
         show();
         sound_action(view_args.action, raises);
@@ -421,7 +435,8 @@ void *view_call(uint8_t what)
             card(card_row[p], column(p, i, 0), 0, 0, 0);
         break;
     case VIEW_WIN:
-        money(p, GREEN);
+        sound_win();
+        money(p, GREEN);                        /* the money of the winner stays green */
         break;
     case VIEW_ANY_KEY:
         text(23, 5, AT_TEXT(0xEA76), WHITE, 0);

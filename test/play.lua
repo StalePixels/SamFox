@@ -19,6 +19,7 @@ local function press(key)
     repeat wait(1) until not pinesy.typing()
     wait(3)
 end
+local wrong, seen = 0, 0
 local busy, longest = 0, 0               -- frames of a hand between two questions
 local function reach(state, keys, frames)       -- answers questions until the state comes
     local n = 0
@@ -81,11 +82,25 @@ local co = coroutine.create(function()
     end
     check("quit", b("game_state") == 1)
     say("longest time from an answer to the next question:", longest, "frames")
+    check("frames in the wrong colours", wrong == 0, wrong .. " of " .. seen)
     say("DONE")
     manager.machine:exit()
 end)
+-- On every frame that shows Layer 2: the table is in the table's colours, and a
+-- picture is not. Index 16 is the cloth on the table, and no index is above 21.
+local regs = manager.machine.devices[":regs_map"].spaces["program"]
+local function colours()
+    if regs:read_u8(0x69) < 0x80 then return end
+    local c = manager.machine.palettes[":palette"]:pen_color(0x410) & 0xffffff
+    local table_colours = c & 0xff00ff == 0 and c ~= 0
+    local s, high = pinesy.ram_read(0x40000 + 18 * 0x2000 + 40 * 256, 4096), 0
+    for i = 1, #s, 7 do if s:byte(i) > 21 then high = high + 1 end end
+    seen = seen + 1
+    if table_colours == (high > 20) then wrong = wrong + 1 end
+end
 play_frames = emu.add_machine_frame_notifier(function()
     if coroutine.status(co) ~= "dead" then
+        if at.game_state and b("game_state") > 0 and b("game_state") < 10 then colours() end
         local good, why = coroutine.resume(co)
         if not good then say("FAIL", why) manager.machine:exit() end
     end

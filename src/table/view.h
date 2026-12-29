@@ -38,6 +38,7 @@ void *view_call(uint8_t what);
 
 /* sound.c */
 void sound_action(uint8_t action, uint8_t raises);
+void sound_win(void);          /* before a winner gets the pot */
 void sound_key(void);
 void sound_tune(void);          /* until a key */
 
