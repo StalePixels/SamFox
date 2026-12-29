@@ -1,0 +1,9 @@
+# No original on the card and no network: the start-up must stop and say so.
+put $SAMFOX_NEX /samfox/SamFox.nex
+autostart CD "/samfox"
+autostart .nexload SamFox.nex
+no-network
+mame -nothrottle -rs232_esp ""
+snap 38
+seconds 40
+timeout 60

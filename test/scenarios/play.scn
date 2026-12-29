@@ -1,0 +1,10 @@
+# test/play.lua plays six hands, then sees all six pictures, then quits.
+put $SAMFOX_NEX /samfox/SamFox.nex
+put $SAMFOX_TAP /samfox/SAMFOX.TAP
+autostart CD "/samfox"
+autostart .nexload SamFox.nex
+no-network
+mame -nothrottle
+keytiming 0.25 0.1 0.1
+seconds 900
+timeout 90

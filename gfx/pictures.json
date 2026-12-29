@@ -1,0 +1,18 @@
+{
+ "regions": [],
+ "groups": [],
+ "sets": [
+  {
+   "name": "title",
+   "first": 0,
+   "count": 256
+  },
+  {
+   "name": "fox",
+   "first": 0,
+   "count": 256
+  }
+ ],
+ "pictures": [],
+ "data": []
+}

@@ -1,0 +1,10 @@
+# test/onnext.lua plays and records. test/onnext.sh starts it.
+put $SAMFOX_NEX /samfox/SamFox.nex
+put $SAMFOX_TAP /samfox/SAMFOX.TAP
+autostart CD "/samfox"
+autostart .nexload SamFox.nex
+no-network
+mame -nothrottle
+keytiming 0.12 0.08 0.08
+seconds 700
+timeout 100
