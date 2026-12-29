@@ -4,7 +4,7 @@ An enhancer for the ZX Spectrum Next, made with [SPO/OGE](https://github.com/Sta
 
 It plays the poker of a game from 1986, with the player's own copy of the tape, `SAMFOX.TAP`. At start-up it finds that file on the SD card, or downloads it, and checks it. The font, the cards, the words, the tables of the computer player and the tune come from there. Without the file, the game does not start.
 
-The pictures do not come from there. **This project is the SPO/OGE example of whole graphic replacement**: every picture of the original has a new one in its place, with no mask and nothing of the old one. [tools/art/README.md](tools/art/README.md) shows how to do that for another game.
+The pictures do not come from there. **This project is the SPO/OGE example of whole graphic replacement**: every picture of the original has a new one in its place, with no mask and nothing of the old one. [New pictures](https://www.stalepixels.com/dev/spooge/docs/new-pictures/) shows how to do that for another game, and [tools/art/README.md](tools/art/README.md) has what is only in this one.
 
 <img src="docs/screenshots/1-title.png" width="256" height="192" alt="The title: Sam, a grumpy fox in a bowler hat, scarf and overcoat, with a fan of cards"> <img src="docs/screenshots/2-showdown.png" width="256" height="192" alt="A showdown on the green card table"> <img src="docs/screenshots/3-vest.png" width="256" height="192" alt="Sam in a string vest, shocked, one paw on his hat">
 

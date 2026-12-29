@@ -50,7 +50,8 @@ or `sp_far16_ptr`. Code in a page runs at 0xC000 too; call it with `sp_far8` or
 ## The pictures: whole replacement
 
 This is the SPO/OGE example of replacing all the graphics of a game.
-[tools/art/README.md](tools/art/README.md) has the method. The rules:
+[New pictures](https://www.stalepixels.com/dev/spooge/docs/new-pictures/) has the
+method, and [tools/art/README.md](tools/art/README.md) what is only here. The rules:
 
 - The original's pictures are photos of a real person. Never unpack, render,
   trace, mask or show them, and never copy a pose from them. `docs/map.md` has
