@@ -6,6 +6,18 @@ It plays the poker of a game from 1986, with the player's own copy of the tape, 
 
 The pictures do not come from there. **This project is the SPO/OGE example of whole graphic replacement**: every picture of the original has a new one in its place, with no mask and nothing of the old one. [tools/art/README.md](tools/art/README.md) shows how to do that for another game.
 
+<img src="docs/screenshots/1-title.png" width="256" height="192" alt="The title: Sam, a grumpy fox in a bowler hat, scarf and overcoat, with a fan of cards"> <img src="docs/screenshots/2-showdown.png" width="256" height="192" alt="A showdown on the green card table"> <img src="docs/screenshots/3-vest.png" width="256" height="192" alt="Sam in a string vest, shocked, one paw on his hat">
+
+## Get the game
+
+The game is on SPUN, the Next's package manager: [Sam Fox Strip Poker Enhancer](https://spun.nextbestnetwork.com/catalogue/icyxyz). On a Next with SPUN:
+
+```
+.spun get icyxyz
+```
+
+Or download the [zip](https://spun.nextbestnetwork.com/catalogue/icyxyz/download) and copy its files to a folder on the SD card. The game's page is [www.stalepixels.com/dev/spooge/_/icyxyz](https://www.stalepixels.com/dev/spooge/_/icyxyz/).
+
 ## Play
 
 Seven-card stud. Each player starts with 999. You get two cards face down, then five more, with a round of bets after each from the third card on. The best five of your seven cards count. After each hand Sam shows a picture: one when you have less than 1000, and one more for each 190 above that, six at most. A player who can't pay is bust, and the next hand is a new game.
