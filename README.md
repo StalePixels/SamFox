@@ -27,7 +27,7 @@ Seven-card stud. Each player starts with 999. You get two cards face down, then 
 | SPACE | the next choice: CHECK or BET, or PASS, CALL or RAISE |
 | ENTER | takes the choice |
 | Q, then Y | ends the game |
-| any key | goes on, at the title, after a hand and at a picture. Hold it for a moment |
+| any key | goes on, at the title, after a hand and at a picture |
 
 ## Build
 

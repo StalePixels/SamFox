@@ -1,5 +1,7 @@
-/* The sounds, with the original's times. The CPU runs at 3.5 MHz for them, and
- * the game stops for each one, as the original does. */
+/* The sounds, on the AY: the effects on the second chip, the tune on the first.
+ * The pitches and the times are the original's, which has them on the speaker.
+ * The CPU runs at 3.5 MHz while it counts them, and the game stops for an
+ * effect, as the original does. */
 #include <stdint.h>
 #include <arch/zxn.h>
 #include <z80.h>
@@ -7,37 +9,42 @@
 #include "rules/table.h"
 #include "view.h"
 
-static uint8_t speaker;
+#define CHIP_TUNE 0xFF          /* both sides, first AY */
+#define CHIP_EFFECTS 0xFE       /* both sides, second AY */
 
-/* Turns the speaker over after 26 T-states for each of `n`. */
-static void half(uint16_t n) __z88dk_fastcall __naked
+static void ay(uint8_t reg, uint8_t value)
 {
-    (void)n;
-    __asm
-half_loop:
-    dec hl
-    ld a, h
-    or l
-    jr nz, half_loop
-    ld a, (_speaker)
-    xor 0x10
-    ld (_speaker), a
-    out (0xFE), a
-    ret
-    __endasm;
+    z80_outp(0xFFFD, reg);
+    z80_outp(0xBFFD, value);
 }
 
 static void slow(void) { ZXN_NEXTREG(REG_TURBO_MODE, 0x00); }
 static void fast(void) { ZXN_NEXTREG(REG_TURBO_MODE, 0x03); }
 
+/* `times` halves of a wave. In the original one half is 26 T-states for each of
+ * n, and 108 more. A period of the AY is 16 of those for a half. */
 static void tone(uint8_t times, uint16_t n)
 {
+    uint16_t half = 26 * n + 108, period = half >> 4;
+
+    z80_outp(0xFFFD, CHIP_EFFECTS);
+    ay(0, (uint8_t)period);
+    ay(1, (uint8_t)(period >> 8));
+    ay(7, 0x3E);                /* tone on channel A, no noise */
+    ay(8, 12);
     while (times--)
-        half(n);
+        z80_delay_tstate(half - 70);
+}
+
+static void silence(void)
+{
+    z80_outp(0xFFFD, CHIP_EFFECTS);
+    ay(8, 0);
 }
 
 static void quiet(uint8_t n)    /* 13 ms for each */
 {
+    silence();
     while (n--)
         z80_delay_ms(13);
 }
@@ -46,6 +53,7 @@ void sound_key(void)
 {
     slow();
     tone(60, 100);
+    silence();
     fast();
 }
 
@@ -79,11 +87,12 @@ void sound_action(uint8_t action, uint8_t raises)
         more = 4;
         for (step = 6; step < 70; step += more++)
             do {
-                half(n);
+                tone(1, n);
                 n += step;
             } while ((uint8_t)n >= step);
         break;
     }
+    silence();
     fast();
 }
 
@@ -101,81 +110,44 @@ void sound_win(void)
     fast();
 }
 
-/* --- the tune -------------------------------------------------------------- */
+/* --- the tune --------------------------------------------------------------
+ *
+ * The original plays its two voices on the speaker. Here each voice has a
+ * channel of the AY. A count of 1 in the original's table is 192 T-states of
+ * 3.5 MHz for a whole wave, and that is 6 in a period of the AY. */
 
-static uint8_t period_a, period_b, length;
+#define VOLUME 11
+#define STEP_WAITS 157          /* 183 ms, 26 x 256 turns of 96 T-states: a wait with its key check is 1.17 ms */
+#define SILENCE 41              /* the note that is a rest */
 
-/* One step of both voices: 256 x `length` turns of 96 T-states. A voice turns
- * the speaker over when its count ends. A period of 0 is silence. */
-static void step(void) __naked
+static void voice(uint8_t channel, uint8_t note)
 {
-    __asm
-    ld a, (_period_a)
-    ld d, a
-    ld e, a
-    ld a, (_period_b)
-    ld h, a
-    ld l, a
-    ld a, (_length)
-    ld c, a
-    ld b, 0
-step_loop:
-    dec e
-    jr nz, step_a
-    ld e, d
-    ld a, d
-    or a
-    jr z, step_b
-    ld a, (_speaker)
-    xor 0x10
-    ld (_speaker), a
-    out (0xFE), a
-    jr step_b
-step_a:
-    ld a, (0)
-    ld a, (0)
-step_b:
-    dec l
-    jr nz, step_c
-    ld l, h
-    ld a, h
-    or a
-    jr z, step_d
-    ld a, (_speaker)
-    xor 0x10
-    ld (_speaker), a
-    out (0xFE), a
-    jr step_d
-step_c:
-    ld a, (0)
-    jr step_d
-step_d:
-    djnz step_loop
-    dec c
-    jr nz, step_loop
-    ret
-    __endasm;
-}
+    uint16_t period = 6 * (uint16_t)*AT_TUNE(0xFB38 + (uint8_t)(note + 12));
 
-static uint8_t period(uint8_t note)
-{
-    return note == 41 ? 0 : *AT_TUNE(0xFB38 + (uint8_t)(note + 12));
+    ay(channel << 1, (uint8_t)period);
+    ay((channel << 1) + 1, (uint8_t)(period >> 8));
+    ay(8 + channel, note == SILENCE ? 0 : VOLUME);
 }
 
 void sound_tune(void)
 {
     const uint8_t *a = AT_TUNE(0xFB6E), *b = AT_TUNE(0xFDA0);
+    uint8_t n;
 
-    length = -*AT_TUNE(0xFA87);
+    z80_outp(0xFFFD, CHIP_TUNE);
+    ay(7, 0x3C);                /* tone on channels A and B, no noise */
     slow();
     while (!key_down()) {
-        period_a = period(*a);
-        period_b = period(*b);
-        step();
+        voice(0, *a);
+        voice(1, *b);
+        for (n = STEP_WAITS; n && !key_down(); --n)
+            z80_delay_ms(1);
         if (*++a == 0x40)
             a = AT_TUNE(0xFB6E);
         if (*++b == 0x40)
             b = AT_TUNE(0xFDA0);
     }
+    ay(8, 0);
+    ay(9, 0);
     fast();
 }

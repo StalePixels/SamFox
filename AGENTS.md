@@ -70,7 +70,7 @@ This is the SPO/OGE example of replacing all the graphics of a game.
   it. `test/rules/` compares it with the original's own code. Its state and
   tables are in main memory (`state.c`). The debug build almost fills the bank.
 - `src/table/`, bank 17: the card table as 32 x 24 cells, the keys, the sounds
-  and the tune. `src/calls.c`, in main memory, is the way from the rules to it.
+  and the tune. The effects play on the second AY and the tune on the first. `src/calls.c`, in main memory, is the way from the rules to it.
 - Page 43 has the font, the cells of a card, the words and the tune, at 0x6000
   (MMU3) while the game runs.
 - The backs of the cards are our own, a fox's face.
