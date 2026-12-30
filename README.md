@@ -16,7 +16,7 @@ The game is on SPUN, the Next's package manager: [Sam Fox Strip Poker Enhancer](
 .spun get icyxyz
 ```
 
-Or download the [zip](https://spun.nextbestnetwork.com/catalogue/icyxyz/download) and copy its files to a folder on the SD card. The game's page is [www.stalepixels.com/dev/spooge/_/icyxyz](https://www.stalepixels.com/dev/spooge/_/icyxyz/).
+Or download the [zip](https://spun.nextbestnetwork.com/catalogue/icyxyz/download) and copy its files to a folder on the SD card. The game's page is [www.stalepixels.com/dev/spooge/sam_fox_strip_poker](https://www.stalepixels.com/dev/spooge/sam_fox_strip_poker/).
 
 ## Play
 
